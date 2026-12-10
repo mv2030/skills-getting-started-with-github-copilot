@@ -44,6 +44,29 @@ class SignupTests(unittest.TestCase):
             ["student@mergington.edu"],
         )
 
+    def test_unregister_removes_student(self):
+        self.activities["Chess Club"]["participants"].append("student@mergington.edu")
+
+        response = self.client.delete(
+            "/activities/Chess%20Club/unregister",
+            params={"email": "student@mergington.edu"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.activities["Chess Club"]["participants"], [])
+
+    def test_unregister_missing_student_returns_not_found(self):
+        response = self.client.delete(
+            "/activities/Chess%20Club/unregister",
+            params={"email": "missing@mergington.edu"},
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            response.json()["detail"],
+            "Student is not signed up for this activity",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
